@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # --- METADATA DATABASE ---
+  postgres_metadata:
+    image: postgres:13
+    container_name: postgres_metadata
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- AIRFLOW SERVICES ---
+  airflow_init:
+    image: apache/airflow:2.8.1
+    container_name: airflow_init
+    depends_on:
+      postgres_metadata:
+        condition: service_healthy
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres_metadata:5432/airflow
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+    command: version # We manually initialized earlier; this just verifies connection
+
+  airflow_webserver:
+    image: apache/airflow:2.8.1
+    container_name: airflow_webserver
+    user: "0:0" # Required to access /var/run/docker.sock
+    depends_on:
+      postgres_metadata:
+        condition: service_healthy
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres_metadata:5432/airflow
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+    ports:
+      - "8080:8080"
+
+  airflow_scheduler:
+    image: apache/airflow:2.8.1
+    container_name: airflow_scheduler
+    user: "0:0" # Required to access /var/run/docker.sock
+    depends_on:
+      postgres_metadata:
+        condition: service_healthy
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres_metadata:5432/airflow
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+
+  # --- SPARK INFRASTRUCTURE ---
+  spark_master:
+    image: local-spark:3.5.0
+    container_name: spark_master
+    environment:
+      - SPARK_MODE=master
+    ports:
+      - "8081:8081"
+      - "7077:7077"
+    volumes:
+      - ./jobs:/opt/bitnami/spark/jobs
+
+  spark_worker:
+    image: local-spark:3.5.0
+    container_name: spark_worker
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark_master:7077
+    depends_on:
+      - spark_master
+    volumes:
+      - ./jobs:/opt/bitnami/spark/jobs
+
+networks:
+  default:
+    name: data_pipeline_default

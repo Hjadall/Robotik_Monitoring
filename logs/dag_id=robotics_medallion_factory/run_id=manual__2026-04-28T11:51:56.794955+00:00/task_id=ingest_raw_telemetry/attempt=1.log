@@ -1,0 +1,25 @@
+[2026-04-28T11:51:58.023+0000] {taskinstance.py:1956} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: robotics_medallion_factory.ingest_raw_telemetry manual__2026-04-28T11:51:56.794955+00:00 [queued]>
+[2026-04-28T11:51:58.038+0000] {taskinstance.py:1956} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: robotics_medallion_factory.ingest_raw_telemetry manual__2026-04-28T11:51:56.794955+00:00 [queued]>
+[2026-04-28T11:51:58.038+0000] {taskinstance.py:2170} INFO - Starting attempt 1 of 2
+[2026-04-28T11:51:58.064+0000] {taskinstance.py:2191} INFO - Executing <Task(BashOperator): ingest_raw_telemetry> on 2026-04-28 11:51:56.794955+00:00
+[2026-04-28T11:51:58.072+0000] {standard_task_runner.py:60} INFO - Started process 203 to run task
+[2026-04-28T11:51:58.080+0000] {standard_task_runner.py:87} INFO - Running: ['***', 'tasks', 'run', 'robotics_medallion_factory', 'ingest_raw_telemetry', 'manual__2026-04-28T11:51:56.794955+00:00', '--job-id', '3', '--raw', '--subdir', 'DAGS_FOLDER/Orchesrtator_dag.py', '--cfg-path', '/tmp/tmpg674di68']
+[2026-04-28T11:51:58.083+0000] {standard_task_runner.py:88} INFO - Job 3: Subtask ingest_raw_telemetry
+[2026-04-28T11:51:58.166+0000] {task_command.py:423} INFO - Running <TaskInstance: robotics_medallion_factory.ingest_raw_telemetry manual__2026-04-28T11:51:56.794955+00:00 [running]> on host cb94cd2c6434
+[2026-04-28T11:51:58.320+0000] {taskinstance.py:2480} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='Huthaifa' AIRFLOW_CTX_DAG_ID='robotics_medallion_factory' AIRFLOW_CTX_TASK_ID='ingest_raw_telemetry' AIRFLOW_CTX_EXECUTION_DATE='2026-04-28T11:51:56.794955+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-04-28T11:51:56.794955+00:00'
+[2026-04-28T11:51:58.321+0000] {subprocess.py:63} INFO - Tmp dir root location: /tmp
+[2026-04-28T11:51:58.323+0000] {subprocess.py:75} INFO - Running command: ['/usr/bin/bash', '-c', 'docker-compose exec -T spark-master spark-submit --master spark://spark-master:7077 --conf spark.jars.ivy=/tmp/.ivy2 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0,io.delta:delta-spark_2.12:3.1.0 /opt/bitnami/spark/jobs/bronze_job.py']
+[2026-04-28T11:51:58.343+0000] {subprocess.py:86} INFO - Output:
+[2026-04-28T11:51:58.347+0000] {subprocess.py:93} INFO - /usr/bin/bash: line 1: docker-compose: command not found
+[2026-04-28T11:51:58.347+0000] {subprocess.py:97} INFO - Command exited with return code 127
+[2026-04-28T11:51:58.372+0000] {taskinstance.py:2698} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.8/site-packages/airflow/models/taskinstance.py", line 433, in _execute_task
+    result = execute_callable(context=context, **execute_callable_kwargs)
+  File "/home/airflow/.local/lib/python3.8/site-packages/airflow/operators/bash.py", line 212, in execute
+    raise AirflowException(
+airflow.exceptions.AirflowException: Bash command failed. The command returned a non-zero exit code 127.
+[2026-04-28T11:51:58.381+0000] {taskinstance.py:1138} INFO - Marking task as UP_FOR_RETRY. dag_id=robotics_medallion_factory, task_id=ingest_raw_telemetry, execution_date=20260428T115156, start_date=20260428T115158, end_date=20260428T115158
+[2026-04-28T11:51:58.410+0000] {standard_task_runner.py:107} ERROR - Failed to execute job 3 for task ingest_raw_telemetry (Bash command failed. The command returned a non-zero exit code 127.; 203)
+[2026-04-28T11:51:58.450+0000] {local_task_job_runner.py:234} INFO - Task exited with return code 1
+[2026-04-28T11:51:58.514+0000] {taskinstance.py:3280} INFO - 0 downstream tasks scheduled from follow-on schedule check
